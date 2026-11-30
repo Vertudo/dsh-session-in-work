@@ -1,10 +1,16 @@
 /*
  * The visual layer of dsh-session-in-work.
  *
- * Every colour comes from the host theme (`--dsw-alias-*`), so light and dark
- * follow the app without a second stylesheet. Class names are prefixed because
- * the stylesheet is injected into the document once, where a bare `.row` would
- * land on the host's own elements.
+ * The dock is a piece of the DeepSeek Harness interface, so it borrows the
+ * host's own material instead of inventing one: a translucent menu surface with
+ * the host's backdrop blur, the host's elevation shadows, the host's radius
+ * scale, and the host's brand colour (DeepSeek blue, `--dsw-alias-link`) for the
+ * glyph, the counter and the focus ring. Nothing here is a hard-coded grey — the
+ * values resolve from `--dsw-alias-*` / `--dsw-*` tokens, so light and dark
+ * follow the app without a second stylesheet.
+ *
+ * Class names are prefixed because the stylesheet is injected into the document
+ * once, where a bare `.row` would land on the host's own elements.
  *
  * The dock lives in the top layer (see dock.js), and a top-layer `[popover]`
  * carries user-agent defaults — `inset: 0`, `margin: auto`, a border and
@@ -13,14 +19,36 @@
  */
 
 .siw-dock {
-  --siw-surface: var(--dsw-alias-bg-overlay, var(--dsw-alias-bg-layer-1, #1b1d22));
-  --siw-line: var(--dsw-alias-border-l2, rgba(127, 127, 127, 0.22));
+  /* Surface: the host's menu material (translucent + blurred). `bg-overlay` is
+     deliberately not used: in the dark theme it resolves to a mid grey
+     (neutral-bluish-700), which is what made the panel read as a grey slab. */
+  --siw-surface: var(--dsw-specific-menu, var(--dsw-alias-bg-layer-2, #ffffff));
+  --siw-blur: var(--dsw-menu-backdrop-filter, blur(40px) saturate(150%));
+  --siw-solid: var(--dsw-alias-bg-layer-2, #ffffff);
+
+  /* Elevation: a hairline stroke plus a soft shadow, the host's own recipe. */
+  --siw-elevation: var(--dsw-elevation-panel, 0 0 0 1px rgba(127, 127, 127, 0.16), 0 3px 8px rgba(0, 0, 0, 0.06));
+  --siw-elevation-raised: var(--dsw-elevation-prominent, 0 0 0 1px rgba(127, 127, 127, 0.18), 0 12px 32px rgba(0, 0, 0, 0.12));
+
+  /* Brand accent: DeepSeek blue (deepseek-500 in light, deepseek-400 in dark). */
+  --siw-accent: var(--dsw-alias-link, #4176e6);
+  --siw-accent-soft: color-mix(in srgb, var(--siw-accent) 12%, transparent);
+  --siw-accent-line: color-mix(in srgb, var(--siw-accent) 38%, transparent);
+
   --siw-line-soft: var(--dsw-alias-border-l1, rgba(127, 127, 127, 0.12));
+  --siw-hover: var(--dsw-alias-interactive-bg-hover, rgba(127, 127, 127, 0.08));
   --siw-label-1: var(--dsw-alias-label-primary, inherit);
   --siw-label-2: var(--dsw-alias-label-secondary, rgba(127, 127, 127, 0.9));
+  --siw-label-3: var(--dsw-alias-label-tertiary, rgba(127, 127, 127, 0.75));
+  --siw-base: var(--dsw-alias-bg-base, #14161a);
+  --siw-brand-font: var(--dsw-font-family-brand, inherit);
+  --siw-ease: cubic-bezier(0.4, 0, 0.2, 1);
+
   --siw-run: var(--dsw-alias-state-success-primary, #22c55e);
   --siw-wait: var(--dsw-alias-state-warn-primary, #f59e0b);
-  --siw-unread: var(--dsw-alias-state-idle-primary, #8b8b8b);
+  /* Unread is the brand colour rather than a grey dot: grey on grey was the
+     least legible state of the three. */
+  --siw-unread: var(--siw-accent);
 
   position: fixed;
   inset: auto;
@@ -29,7 +57,7 @@
   display: grid;
   justify-items: end;
   align-items: end;
-  gap: 8px;
+  gap: 10px;
   /* fit-content keeps the dock as wide as the panel, never wider than the frame
      minus its gutter. */
   width: fit-content;
@@ -73,19 +101,27 @@
   width: 44px;
   height: 44px;
   padding: 0;
-  border: 1px solid var(--siw-line);
-  border-radius: 14px;
-  background: var(--siw-surface);
-  color: var(--siw-label-2);
-  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.06), 0 10px 28px rgba(0, 0, 0, 0.18);
+  border: 0;
+  border-radius: var(--dsw-radius-lg, 16px);
+  background: var(--dsw-alias-button-elevated-fill, var(--siw-solid));
+  color: var(--siw-accent);
+  box-shadow: var(--siw-elevation);
   cursor: pointer;
-  transition: transform 0.16s ease, box-shadow 0.16s ease, color 0.16s ease;
+  transition:
+    transform 0.16s var(--siw-ease),
+    box-shadow 0.16s var(--siw-ease),
+    background 0.16s var(--siw-ease);
+}
+
+/* The glyph is drawn with bare shapes; without this they inherit the SVG
+   default black instead of the brand colour. */
+.siw-launcher svg {
+  fill: currentColor;
 }
 
 .siw-launcher:hover {
-  color: var(--siw-label-1);
   transform: translateY(-1px);
-  box-shadow: 0 2px 4px rgba(0, 0, 0, 0.08), 0 14px 34px rgba(0, 0, 0, 0.24);
+  box-shadow: var(--siw-elevation-raised);
 }
 
 .siw-launcher:active {
@@ -95,12 +131,15 @@
 .siw-launcher:focus-visible,
 .siw-close:focus-visible,
 .siw-row:focus-visible {
-  outline: 2px solid var(--siw-run);
+  outline: 2px solid var(--siw-accent);
   outline-offset: 2px;
 }
 
-.siw-launcher[aria-expanded='true'] {
-  color: var(--siw-label-1);
+/* Open state: the launcher takes a tint of the accent, so the corner reads as
+   "this is where the panel came from". */
+.siw-dock-open .siw-launcher {
+  background: var(--siw-accent-soft);
+  box-shadow: var(--siw-elevation), 0 0 0 1px var(--siw-accent-line);
 }
 
 .siw-badge {
@@ -119,7 +158,7 @@
   line-height: 18px;
   text-align: center;
   /* Ring in the page colour so the badge reads as detached from the button. */
-  box-shadow: 0 0 0 2px var(--dsw-alias-bg-base, #14161a);
+  box-shadow: 0 0 0 2px var(--siw-base);
 }
 
 .siw-badge-run {
@@ -137,12 +176,22 @@
   flex-direction: column;
   width: min(360px, calc(100vw - 32px));
   max-height: min(60dvh, 520px);
-  border: 1px solid var(--siw-line);
-  border-radius: 16px;
+  border: 0;
+  border-radius: var(--dsw-radius-lg, 16px);
   background: var(--siw-surface);
-  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.06), 0 20px 56px rgba(0, 0, 0, 0.24);
+  -webkit-backdrop-filter: var(--siw-blur);
+  backdrop-filter: var(--siw-blur);
+  box-shadow: var(--siw-elevation-raised);
   overflow: hidden;
-  animation: siw-enter 0.16s ease-out;
+  animation: siw-enter 0.18s var(--siw-ease);
+}
+
+/* Without backdrop blur a translucent surface would let the page text read
+   through the panel; fall back to the solid layer behind the menu. */
+@supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
+  .siw-panel {
+    background: var(--siw-solid);
+  }
 }
 
 .siw-panel:focus-visible {
@@ -152,7 +201,7 @@
 @keyframes siw-enter {
   from {
     opacity: 0;
-    transform: translateY(8px) scale(0.985);
+    transform: translateY(6px) scale(0.99);
   }
 
   to {
@@ -165,6 +214,12 @@
   .siw-panel {
     animation: none;
   }
+
+  .siw-launcher,
+  .siw-launcher:hover {
+    transform: none;
+    transition: none;
+  }
 }
 
 .siw-panel-head {
@@ -172,21 +227,27 @@
   display: flex;
   align-items: center;
   gap: 8px;
-  padding: 10px 8px 10px 14px;
+  padding: 12px 8px 12px 16px;
   border-bottom: 1px solid var(--siw-line-soft);
 }
 
 .siw-panel-title {
+  font-family: var(--siw-brand-font);
   font-size: 13px;
-  font-weight: 600;
+  /* The brand face ships regular and medium only; 500 is the host's display
+     weight (Figma's 510 lands on 500 everywhere). */
+  font-weight: 500;
   letter-spacing: 0.01em;
+  color: var(--siw-label-1);
 }
 
 .siw-count {
   margin-inline-start: auto;
-  color: var(--siw-label-2);
+  color: var(--siw-accent);
   font-size: 12px;
+  font-weight: 600;
   font-variant-numeric: tabular-nums;
+  letter-spacing: 0.01em;
 }
 
 .siw-close {
@@ -196,14 +257,15 @@
   height: 26px;
   padding: 0;
   border: 0;
-  border-radius: 8px;
+  border-radius: var(--dsw-radius-sm, 8px);
   background: none;
   color: var(--siw-label-2);
   cursor: pointer;
+  transition: background 0.16s var(--siw-ease), color 0.16s var(--siw-ease);
 }
 
 .siw-close:hover {
-  background: color-mix(in srgb, currentColor 12%, transparent);
+  background: var(--siw-hover);
   color: var(--siw-label-1);
 }
 
@@ -221,26 +283,27 @@
 .siw-row {
   display: flex;
   align-items: flex-start;
-  gap: 8px;
+  gap: 9px;
   width: 100%;
-  padding: 7px 6px;
+  padding: 7px 8px;
   border: 0;
-  border-radius: 8px;
+  border-radius: var(--dsw-radius-md, 12px);
   background: transparent;
   color: inherit;
   font: inherit;
   text-align: left;
   cursor: pointer;
+  transition: background 0.12s var(--siw-ease);
 }
 
 .siw-row:hover {
-  background: color-mix(in srgb, currentColor 8%, transparent);
+  background: var(--siw-hover);
 }
 
 .siw-dot {
   flex: none;
-  width: 7px;
-  height: 7px;
+  width: 8px;
+  height: 8px;
   margin-top: 5px;
   border-radius: 50%;
   background: var(--siw-unread);
@@ -272,13 +335,13 @@
 }
 
 .siw-row-meta {
-  color: var(--siw-label-2);
+  color: var(--siw-label-3);
   font-size: 11px;
 }
 
 .siw-error {
   margin: 0;
-  padding: 0 14px 10px;
+  padding: 0 16px 10px;
   color: var(--siw-wait);
   font-size: 11px;
 }

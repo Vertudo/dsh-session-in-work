@@ -18,7 +18,8 @@ The first matching condition wins. Rows sort by reason — awaiting, then runnin
 
 ## What it looks like
 
-- the button carries a list glyph and the Session count; the counter follows the leading reason — amber while anything awaits a reply, green while anything runs, grey when only unread remain;
+- the button carries a list glyph and the Session count; the glyph and the counter use DeepSeek blue, and the counter follows the leading reason — amber while anything awaits a reply, green while anything runs, blue when only unread remain;
+- the panel is built from the Harness theme's own material: a translucent menu surface with the host's backdrop blur, its soft elevation shadow and radius; the "In work" title is set in the brand Montserrat;
 - pressing it opens a panel above the button with the "In work" heading, the count and the rows;
 - a row is a reason dot, the Session title, and under it "reason · Workspace";
 - pressing a row opens the Session in the main panel and collapses the panel;
