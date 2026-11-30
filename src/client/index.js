@@ -19,7 +19,7 @@ import { en, ru } from './locales.js'
 const NS = 'sessionInWork'
 
 /** Services this half reads. */
-export const inject = ['slots', 'sessions', 'locale', 'layout']
+export const inject = ['slots', 'sessions', 'uiWorkspace', 'locale', 'layout']
 
 /**
  * Register the card once the sidebar's foot slot is on the ledger.
@@ -41,7 +41,9 @@ export function apply(ctx) {
     locale: NS,
     registrant: 'dsh-session-in-work',
     inject: () => ({
-      open: sessionId => { ctx.sessions.open(sessionId) },
+      // The same navigator the shipped browser uses: it retains the Session and
+      // switches the main view. The Sessions service has no `open` of its own.
+      open: sessionId => { ctx.uiWorkspace.openSession(sessionId) },
       toggleSidebar: () => { ctx.layout.toggleSidebar() },
     }),
   }, InWorkCard))
