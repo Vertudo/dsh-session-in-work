@@ -24,10 +24,15 @@
   display: flex;
   flex-direction: column;
   gap: 1px;
-  margin: 0 8px 6px;
-  padding: 6px 6px 7px;
+  /* The sidebar column already pads 8px; a second inset made the card narrower
+     than the other foot actions. Vertical margin separates it from the card
+     above, which carries no bottom margin of its own. */
+  box-sizing: border-box;
+  width: 100%;
+  margin: 8px 0;
+  padding: 7px 8px 8px;
   border: 1px solid var(--siw-line);
-  border-radius: var(--dsw-radius-sm, 6px);
+  border-radius: var(--dsw-radius-md, 10px);
   background: var(--siw-bg);
   color: var(--siw-label-1);
   font-size: 12px;
@@ -139,7 +144,7 @@
   justify-content: center;
   width: 34px;
   height: 22px;
-  margin: 0 auto 6px;
+  margin: 6px 0;
   padding: 0;
   border: 1px solid var(--siw-line);
   border-radius: 11px;
