@@ -5,73 +5,227 @@
  * follow the app without a second stylesheet. Class names are prefixed because
  * the stylesheet is injected into the document once, where a bare `.row` would
  * land on the host's own elements.
+ *
+ * The dock lives in the top layer (see dock.js), and a top-layer `[popover]`
+ * carries user-agent defaults — `inset: 0`, `margin: auto`, a border and
+ * `overflow: auto`. All of them are reset below, otherwise the corner-pinned
+ * box would centre itself and clip the panel.
  */
 
-.siw,
-.siw-rail {
-  --siw-bg: var(--dsw-alias-card-fill, rgba(127, 127, 127, 0.08));
-  --siw-hover: var(--dsw-alias-interactive-bg-hover, rgba(127, 127, 127, 0.14));
-  --siw-line: var(--dsw-alias-border-l2, rgba(127, 127, 127, 0.18));
+.siw-dock {
+  --siw-surface: var(--dsw-alias-bg-overlay, var(--dsw-alias-bg-layer-1, #1b1d22));
+  --siw-line: var(--dsw-alias-border-l2, rgba(127, 127, 127, 0.22));
+  --siw-line-soft: var(--dsw-alias-border-l1, rgba(127, 127, 127, 0.12));
   --siw-label-1: var(--dsw-alias-label-primary, inherit);
   --siw-label-2: var(--dsw-alias-label-secondary, rgba(127, 127, 127, 0.9));
-  --siw-label-3: var(--dsw-alias-label-tertiary, rgba(127, 127, 127, 0.75));
   --siw-run: var(--dsw-alias-state-success-primary, #22c55e);
   --siw-wait: var(--dsw-alias-state-warn-primary, #f59e0b);
   --siw-unread: var(--dsw-alias-state-idle-primary, #8b8b8b);
+
+  position: fixed;
+  inset: auto;
+  right: 16px;
+  bottom: calc(16px + env(safe-area-inset-bottom, 0px));
+  display: grid;
+  justify-items: end;
+  align-items: end;
+  gap: 8px;
+  /* fit-content keeps the dock as wide as the panel, never wider than the frame
+     minus its gutter. */
+  width: fit-content;
+  max-width: calc(100vw - 32px);
+  margin: 0;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  overflow: visible;
+  color: var(--siw-label-1);
+  font-family: inherit;
+  font-size: 13px;
+  line-height: 1.4;
+  z-index: 50;
 }
 
-.siw {
+/* A top-layer popover is inline-styled `display: none` until `showPopover()`
+   runs; this keeps the fallback path (no popover API) visible too. */
+.siw-dock[popover]:not(:popover-open) {
+  display: none;
+}
+
+/* While a modal makes the frame inert, the dock must not float above it. */
+[inert] .siw-dock {
+  visibility: hidden;
+}
+
+@media (max-width: 560px) {
+  .siw-dock {
+    right: 12px;
+    bottom: calc(12px + env(safe-area-inset-bottom, 0px));
+  }
+}
+
+/* ---------- launcher ---------- */
+
+.siw-launcher {
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  padding: 0;
+  border: 1px solid var(--siw-line);
+  border-radius: 14px;
+  background: var(--siw-surface);
+  color: var(--siw-label-2);
+  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.06), 0 10px 28px rgba(0, 0, 0, 0.18);
+  cursor: pointer;
+  transition: transform 0.16s ease, box-shadow 0.16s ease, color 0.16s ease;
+}
+
+.siw-launcher:hover {
+  color: var(--siw-label-1);
+  transform: translateY(-1px);
+  box-shadow: 0 2px 4px rgba(0, 0, 0, 0.08), 0 14px 34px rgba(0, 0, 0, 0.24);
+}
+
+.siw-launcher:active {
+  transform: translateY(0);
+}
+
+.siw-launcher:focus-visible,
+.siw-close:focus-visible,
+.siw-row:focus-visible {
+  outline: 2px solid var(--siw-run);
+  outline-offset: 2px;
+}
+
+.siw-launcher[aria-expanded='true'] {
+  color: var(--siw-label-1);
+}
+
+.siw-badge {
+  position: absolute;
+  top: -5px;
+  right: -5px;
+  min-width: 18px;
+  height: 18px;
+  padding: 0 5px;
+  border-radius: 999px;
+  background: var(--siw-unread);
+  color: #fff;
+  font-size: 11px;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  line-height: 18px;
+  text-align: center;
+  /* Ring in the page colour so the badge reads as detached from the button. */
+  box-shadow: 0 0 0 2px var(--dsw-alias-bg-base, #14161a);
+}
+
+.siw-badge-run {
+  background: var(--siw-run);
+}
+
+.siw-badge-wait {
+  background: var(--siw-wait);
+}
+
+/* ---------- panel ---------- */
+
+.siw-panel {
   display: flex;
   flex-direction: column;
-  gap: 1px;
-  /* The sidebar column already pads 8px; a second inset made the card narrower
-     than the other foot actions. Vertical margin separates it from the card
-     above, which carries no bottom margin of its own. */
-  box-sizing: border-box;
-  width: 100%;
-  margin: 8px 0;
-  padding: 7px 8px 8px;
+  width: min(360px, calc(100vw - 32px));
+  max-height: min(60dvh, 520px);
   border: 1px solid var(--siw-line);
-  border-radius: var(--dsw-radius-md, 10px);
-  background: var(--siw-bg);
-  color: var(--siw-label-1);
-  font-size: 12px;
-  line-height: 1.35;
+  border-radius: 16px;
+  background: var(--siw-surface);
+  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.06), 0 20px 56px rgba(0, 0, 0, 0.24);
+  overflow: hidden;
+  animation: siw-enter 0.16s ease-out;
 }
 
-.siw-head {
+.siw-panel:focus-visible {
+  outline: none;
+}
+
+@keyframes siw-enter {
+  from {
+    opacity: 0;
+    transform: translateY(8px) scale(0.985);
+  }
+
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .siw-panel {
+    animation: none;
+  }
+}
+
+.siw-panel-head {
+  flex: none;
   display: flex;
   align-items: center;
-  justify-content: space-between;
-  gap: 6px;
-  padding: 0 4px 3px;
+  gap: 8px;
+  padding: 10px 8px 10px 14px;
+  border-bottom: 1px solid var(--siw-line-soft);
 }
 
-.siw-title {
+.siw-panel-title {
+  font-size: 13px;
   font-weight: 600;
   letter-spacing: 0.01em;
 }
 
 .siw-count {
-  color: var(--siw-label-3);
+  margin-inline-start: auto;
+  color: var(--siw-label-2);
+  font-size: 12px;
   font-variant-numeric: tabular-nums;
 }
 
-.siw-rows {
+.siw-close {
+  display: grid;
+  place-items: center;
+  width: 26px;
+  height: 26px;
+  padding: 0;
+  border: 0;
+  border-radius: 8px;
+  background: none;
+  color: var(--siw-label-2);
+  cursor: pointer;
+}
+
+.siw-close:hover {
+  background: color-mix(in srgb, currentColor 12%, transparent);
+  color: var(--siw-label-1);
+}
+
+.siw-panel-body {
+  flex: 1;
+  min-height: 0;
   display: flex;
   flex-direction: column;
-  max-height: calc(1.35em * 2 * 12);
+  gap: 1px;
+  padding: 6px 8px 8px;
   overflow-y: auto;
+  overscroll-behavior: contain;
 }
 
 .siw-row {
   display: flex;
   align-items: flex-start;
-  gap: 6px;
+  gap: 8px;
   width: 100%;
-  padding: 3px 4px;
+  padding: 7px 6px;
   border: 0;
-  border-radius: 4px;
+  border-radius: 8px;
   background: transparent;
   color: inherit;
   font: inherit;
@@ -80,13 +234,13 @@
 }
 
 .siw-row:hover {
-  background: var(--siw-hover);
+  background: color-mix(in srgb, currentColor 8%, transparent);
 }
 
 .siw-dot {
   flex: none;
-  width: 6px;
-  height: 6px;
+  width: 7px;
+  height: 7px;
   margin-top: 5px;
   border-radius: 50%;
   background: var(--siw-unread);
@@ -113,52 +267,18 @@
   text-overflow: ellipsis;
 }
 
+.siw-row-title {
+  font-weight: 500;
+}
+
 .siw-row-meta {
-  color: var(--siw-label-3);
-  font-size: 11px;
-}
-
-.siw-more {
-  padding: 3px 4px 0;
-  border: 0;
-  background: transparent;
   color: var(--siw-label-2);
-  font: inherit;
-  text-align: left;
-  cursor: pointer;
-}
-
-.siw-more:hover {
-  color: var(--siw-label-1);
+  font-size: 11px;
 }
 
 .siw-error {
-  padding: 2px 4px 0;
+  margin: 0;
+  padding: 0 14px 10px;
   color: var(--siw-wait);
   font-size: 11px;
-}
-
-.siw-rail {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  width: 34px;
-  height: 22px;
-  margin: 6px 0;
-  padding: 0;
-  border: 1px solid var(--siw-line);
-  border-radius: 11px;
-  background: var(--siw-bg);
-  color: var(--siw-label-1);
-  font: inherit;
-  font-size: 11px;
-  cursor: pointer;
-}
-
-.siw-rail:hover {
-  background: var(--siw-hover);
-}
-
-.siw-rail-count {
-  font-variant-numeric: tabular-nums;
 }

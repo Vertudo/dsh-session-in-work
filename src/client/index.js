@@ -1,17 +1,19 @@
 /**
  * Client half of dsh-session-in-work.
  *
- * The card claims one row in `sidebar.footer.action`, the sidebar's foot stack
- * above Settings. That slot takes a list entry, gives every occupant only
- * `{ wide }`, and wraps nothing: the card owns its markup and disappears
- * entirely when no Session is in work.
+ * The dock claims one entry in `shell.overlay`, the frame-wide layer above every
+ * column and outside their scroll containers. That slot is deliberately generic
+ * — a badge, a toast stack or a status pill all belong there — and it is
+ * click-through, so an occupant never blocks the app underneath unless it opts
+ * back into pointer events. The dock uses a fresh id, which adds it beside the
+ * shipped entries instead of replacing one.
  *
- * What the card shows comes from the standard snapshot hooks every slot
+ * What the dock shows comes from the standard snapshot hooks every slot
  * occupant receives (`useSessions`, `useWorkspaces`, `useSessionStatus`), so the
- * plugin subscribes to published facts instead of copying them. Only the two
- * actions are injected: opening a Session and expanding a collapsed sidebar.
+ * plugin subscribes to published facts instead of copying them. Only one action
+ * is injected: opening a Session.
  */
-import { InWorkCard } from './card.js'
+import { InWorkDock } from './dock.js'
 import { injectStyles } from './styles.js'
 import { en, ru } from './locales.js'
 
@@ -19,10 +21,10 @@ import { en, ru } from './locales.js'
 const NS = 'sessionInWork'
 
 /** Services this half reads. */
-export const inject = ['slots', 'sessions', 'uiWorkspace', 'locale', 'layout']
+export const inject = ['slots', 'sessions', 'uiWorkspace', 'locale']
 
 /**
- * Register the card once the sidebar's foot slot is on the ledger.
+ * Register the dock once the frame overlay slot is on the ledger.
  * @param ctx - client root context.
  */
 export function apply(ctx) {
@@ -30,12 +32,12 @@ export function apply(ctx) {
   ctx.effect(() => ctx.locale.register(NS, { ru, en }), 'dsh-session-in-work: dictionaries')
   const t = ctx.locale.bind(NS)
 
-  ctx.slots.inject('sidebar.footer.action', () => ctx.slots.register({
-    name: 'sidebar.footer.action',
+  ctx.slots.inject('shell.overlay', () => ctx.slots.register({
+    name: 'shell.overlay',
     id: 'session-in-work',
-    // First in the foot stack, above the cost meter and the other foot actions.
-    order: -10,
-    // The owner projects this where it needs a name for the row; a thunk keeps
+    // Above the shipped toasts and menus, out of their way.
+    order: 20,
+    // The owner projects this where it needs a name for the entry; a thunk keeps
     // it following the active locale without re-registering.
     label: () => t('title'),
     locale: NS,
@@ -44,7 +46,6 @@ export function apply(ctx) {
       // The same navigator the shipped browser uses: it retains the Session and
       // switches the main view. The Sessions service has no `open` of its own.
       open: sessionId => { ctx.uiWorkspace.openSession(sessionId) },
-      toggleSidebar: () => { ctx.layout.toggleSidebar() },
     }),
-  }, InWorkCard))
+  }, InWorkDock))
 }

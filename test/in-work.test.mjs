@@ -3,7 +3,7 @@ import test from 'node:test'
 
 import { inWorkRows, reasonOf, sameRows, workspaceTitleResolver } from '../src/client/in-work.js'
 
-/** One list row; every field the card reads can be overridden. */
+/** One list row; every field the list reads can be overridden. */
 const row = (id, extra = {}) => ({ id, displayTitle: `Session ${id}`, updatedAt: 100, ...extra })
 
 /** Session list state shaped like the Host snapshot. */
@@ -33,7 +33,7 @@ test('an unknown status neither lifts a Session nor throws', () => {
   assert.deepEqual(result, { rows: [], total: 0 })
 })
 
-test('blank Sessions and subagent rows stay out of the card', () => {
+test('blank Sessions and subagent rows stay out of the list', () => {
   const list = state(
     row('blank', { blank: true }),
     row('child', { origin: 'subagent' }),

@@ -1,7 +1,7 @@
 {
   "name": "dsh-session-in-work",
-  "version": "0.1.0",
-  "description": "In-work sessions card in the DeepSeek Harness sidebar foot: sessions that run, await a reply, or finished unread.",
+  "version": "0.2.0",
+  "description": "Floating in-work launcher in the bottom-right corner of DeepSeek Harness: sessions that run, await a reply, or finished unread.",
   "icon": "icon.svg",
   "type": "module",
   "main": "lib/index.js",
