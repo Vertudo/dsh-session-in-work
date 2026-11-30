@@ -14,7 +14,9 @@
   },
   "files": [
     "LICENSE",
+    "README.md",
     "README.ru.md",
+    "README.zh.md",
     "CHANGELOG.md",
     "icon.svg",
     "docs",
@@ -33,10 +35,23 @@
     "dsh",
     "dsh-plugin",
     "deepseek-harness",
-    "sidebar",
-    "sessions"
+    "sessions",
+    "overlay",
+    "launcher"
   ],
   "license": "MIT",
+  "author": "Vertudo",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/Vertudo/dsh-session-in-work.git"
+  },
+  "homepage": "https://github.com/Vertudo/dsh-session-in-work#readme",
+  "bugs": {
+    "url": "https://github.com/Vertudo/dsh-session-in-work/issues"
+  },
+  "publishConfig": {
+    "access": "public"
+  },
   "engines": {
     "node": ">=22",
     "dsh": ">=0.2.2 <0.3.0"
