@@ -1,0 +1,7 @@
+{
+  "meta": {
+    "title": "Sessions in work",
+    "description": "A card in the sidebar foot: Sessions that run, await a reply, or finished unread. It sits outside the scrolling region, above Settings, so an active Session stays visible whatever Workspace it runs in. Shows five rows, unfolds to twelve, and keeps a counter in the collapsed rail. The shipped session list is unchanged: a lifted Session stays in its group too.",
+    "detail": "docs/DETAIL.en.md"
+  }
+}

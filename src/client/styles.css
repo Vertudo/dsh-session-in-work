@@ -1,0 +1,159 @@
+/*
+ * The visual layer of dsh-session-in-work.
+ *
+ * Every colour comes from the host theme (`--dsw-alias-*`), so light and dark
+ * follow the app without a second stylesheet. Class names are prefixed because
+ * the stylesheet is injected into the document once, where a bare `.row` would
+ * land on the host's own elements.
+ */
+
+.siw,
+.siw-rail {
+  --siw-bg: var(--dsw-alias-card-fill, rgba(127, 127, 127, 0.08));
+  --siw-hover: var(--dsw-alias-interactive-bg-hover, rgba(127, 127, 127, 0.14));
+  --siw-line: var(--dsw-alias-border-l2, rgba(127, 127, 127, 0.18));
+  --siw-label-1: var(--dsw-alias-label-primary, inherit);
+  --siw-label-2: var(--dsw-alias-label-secondary, rgba(127, 127, 127, 0.9));
+  --siw-label-3: var(--dsw-alias-label-tertiary, rgba(127, 127, 127, 0.75));
+  --siw-run: var(--dsw-alias-state-success-primary, #22c55e);
+  --siw-wait: var(--dsw-alias-state-warn-primary, #f59e0b);
+  --siw-unread: var(--dsw-alias-state-idle-primary, #8b8b8b);
+}
+
+.siw {
+  display: flex;
+  flex-direction: column;
+  gap: 1px;
+  margin: 0 8px 6px;
+  padding: 6px 6px 7px;
+  border: 1px solid var(--siw-line);
+  border-radius: var(--dsw-radius-sm, 6px);
+  background: var(--siw-bg);
+  color: var(--siw-label-1);
+  font-size: 12px;
+  line-height: 1.35;
+}
+
+.siw-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+  padding: 0 4px 3px;
+}
+
+.siw-title {
+  font-weight: 600;
+  letter-spacing: 0.01em;
+}
+
+.siw-count {
+  color: var(--siw-label-3);
+  font-variant-numeric: tabular-nums;
+}
+
+.siw-rows {
+  display: flex;
+  flex-direction: column;
+  max-height: calc(1.35em * 2 * 12);
+  overflow-y: auto;
+}
+
+.siw-row {
+  display: flex;
+  align-items: flex-start;
+  gap: 6px;
+  width: 100%;
+  padding: 3px 4px;
+  border: 0;
+  border-radius: 4px;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+
+.siw-row:hover {
+  background: var(--siw-hover);
+}
+
+.siw-dot {
+  flex: none;
+  width: 6px;
+  height: 6px;
+  margin-top: 5px;
+  border-radius: 50%;
+  background: var(--siw-unread);
+}
+
+.siw-dot-running {
+  background: var(--siw-run);
+}
+
+.siw-dot-awaiting {
+  background: var(--siw-wait);
+}
+
+.siw-text {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+
+.siw-row-title,
+.siw-row-meta {
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+
+.siw-row-meta {
+  color: var(--siw-label-3);
+  font-size: 11px;
+}
+
+.siw-more {
+  padding: 3px 4px 0;
+  border: 0;
+  background: transparent;
+  color: var(--siw-label-2);
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+
+.siw-more:hover {
+  color: var(--siw-label-1);
+}
+
+.siw-error {
+  padding: 2px 4px 0;
+  color: var(--siw-wait);
+  font-size: 11px;
+}
+
+.siw-rail {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 34px;
+  height: 22px;
+  margin: 0 auto 6px;
+  padding: 0;
+  border: 1px solid var(--siw-line);
+  border-radius: 11px;
+  background: var(--siw-bg);
+  color: var(--siw-label-1);
+  font: inherit;
+  font-size: 11px;
+  cursor: pointer;
+}
+
+.siw-rail:hover {
+  background: var(--siw-hover);
+}
+
+.siw-rail-count {
+  font-variant-numeric: tabular-nums;
+}
